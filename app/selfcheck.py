@@ -139,6 +139,40 @@ def run() -> dict:
           p_on.get("reasoning_effort") == "none" and "reasoning_effort" not in p_off,
           str(p_on))
 
+    # ── 7.57 体检的小标题判断要覆盖四种标题样式 ──
+    try:
+        from gzh import check as chk, md2wx
+        sample = "## 一、小节\n\n" + "这是一段用来凑字数的正文。" * 12
+        missed = []
+        for hs in ("bar", "bold", "number", "underline"):
+            st = cs.get_style(None)
+            st["heading_style"] = hs
+            msgs = [i["msg"] for i in chk.run(md2wx.convert(sample, st),
+                                              {"title": "测试标题写长一点", "digest": "摘要"},
+                                              cs.ARTICLES_DIR)]
+            if "没有小标题" in msgs:
+                missed.append(hs)
+        check("体检能认出四种小标题样式", not missed, "漏判: " + "/".join(missed))
+    except Exception as e:  # noqa: BLE001
+        check("体检能认出四种小标题样式", False, str(e))
+
+    # ── 7.58 文稿导入 ──
+    from . import importers
+    sniff_ok = (
+        importers.sniff("a.docx", b"PK\x03\x04rest") == "docx"
+        and importers.sniff("a.doc", b"\xd0\xcf\x11\xe0\xa1\xb1\x1a\xe1rest") == "doc"
+        and importers.sniff("a.txt", "正文".encode()) == "txt"
+        and importers.sniff("a.md", b"# title") == "md"
+        # 扩展名说 docx 但内容不是 zip：必须判成 other，不能硬着头皮解析
+        and importers.sniff("假.docx", b"%PDF-1.7 rest") == "other"
+    )
+    check("导入：格式嗅探按内容判断，不信扩展名", sniff_ok)
+    try:
+        import docx  # noqa: F401
+        check("导入：python-docx 可用", True)
+    except ImportError:
+        check("导入：python-docx 可用", False, "跑 pip install -r requirements.txt")
+
     # ── 7.6 封面图属于单篇，不能进全局 ──
     cover_keys = cs.GROUP_KEYS.get("cover", [])
     bad = [k for k in cs.ARTICLE_IMAGE_KEYS if k not in cover_keys]

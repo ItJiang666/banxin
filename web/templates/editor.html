@@ -13,7 +13,8 @@
 
   <div class="top-mid">
     <select id="articleSel" title="选择文章"></select>
-    <button class="ghost" id="btnNew" title="新建文章">＋</button>
+    <button class="ghost" id="btnNew" title="新建空白文章">＋</button>
+    <button class="ghost" id="btnImport" title="导入已有文稿（.md / .txt / .docx）">导入</button>
   </div>
 
   <div class="top-right">
@@ -172,6 +173,57 @@
       <div class="tpl-grid" id="tplGrid"></div>
       <div class="tpl-foot">
         <label class="filebtn">导入样式 JSON<input type="file" id="importFile" accept=".json" hidden></label>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 导入文稿 -->
+<div class="modal hidden" id="importModal">
+  <div class="modal-card">
+    <div class="modal-head"><span>导入已有文稿</span>
+      <button class="mini" id="btnCloseImport">关闭</button></div>
+    <div class="modal-body">
+      <div id="importPick">
+        <div class="dropzone" id="importDrop">
+          <div class="dz-icon">
+            <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                 stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 16V4M12 4l-4 4M12 4l4 4"/><path d="M4 17v2a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-2"/>
+            </svg>
+          </div>
+          <p>把文稿拖到这里，或点击选择</p>
+          <small>支持 .md、.txt、.docx，单个文件 10MB 以内。<br>
+                老版 Word（.doc）请先另存为 .docx。</small>
+          <input type="file" id="importFile" accept=".md,.markdown,.txt,.docx" hidden>
+        </div>
+
+        <div class="import-file hidden" id="importFileInfo">
+          <span class="name" id="importFileName"></span>
+          <span class="meta" id="importFileMeta"></span>
+          <button class="mini" id="btnImportClear">换一个</button>
+        </div>
+
+        <div class="field" style="margin-top:14px">
+          <label class="lb" for="importTpl">排版模板</label>
+          <select id="importTpl" style="width:100%">
+            <option value="">跟随全局样式（不额外套模板）</option>
+          </select>
+          <div class="hint">选一套会写进这篇文章的样式覆盖，之后还能单独调。</div>
+        </div>
+
+        <div class="import-msg" id="importMsg"></div>
+        <div class="row">
+          <button class="primary" id="btnDoImport" disabled>开始导入</button>
+        </div>
+      </div>
+
+      <div id="importDone" class="hidden">
+        <div class="import-result" id="importResult"></div>
+        <ul class="import-warn" id="importWarn"></ul>
+        <div class="row">
+          <button class="primary" id="btnImportFinish">打开这篇文章</button>
+        </div>
       </div>
     </div>
   </div>

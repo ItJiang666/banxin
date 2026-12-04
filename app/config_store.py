@@ -553,8 +553,11 @@ def read_article(slug: str) -> dict:
 
 
 def write_article(slug: str, text: str) -> None:
+    """写入正文。显式用 LF：Windows 默认会把 \n 转成 \r\n，
+    内容里本来就带 \r 时会变成 \r\r\n，读回来就多出空行。"""
     md = article_md(slug)
-    md.write_text(text, encoding="utf-8")
+    with open(md, "w", encoding="utf-8", newline="\n") as f:
+        f.write(text)
 
 
 def create_article(slug: str, title: str = "新文章") -> str:

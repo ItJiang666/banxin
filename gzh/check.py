@@ -74,7 +74,11 @@ def run(html: str, meta: dict, article_dir: Path,
                              "公众号长文 1800–3000 字更容易被读完"))
 
     # ── 结构 ──
-    if not soup.find("p", style=re.compile("border-left")):
+    # 四种小标题样式生成的 HTML 不同：竖线用 border-left、下划线用 border-bottom、
+    # 加粗和编号靠自己的 font-weight。只认 border-left 会让另外三种误报。
+    heading = soup.find(
+        "p", style=re.compile(r"border-left|border-bottom|font-weight:\s*(?:700|bold)"))
+    if not heading:
         issues.append(_issue("P2", "没有小标题", "长文加分节标题，手机上好扫读"))
 
     # ── 图片 ──

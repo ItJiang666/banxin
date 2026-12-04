@@ -13,6 +13,7 @@ import datetime
 import io
 import json
 import re
+import shutil
 from pathlib import Path
 
 from PIL import Image
@@ -26,7 +27,7 @@ from gzh import wxapi
 from . import config_store as cs
 from . import dates as dates_svc
 from . import fonts as fonts_svc
-from . import imagegen, ipguard, llm, publish as pub, render as rnd
+from . import imagegen, importers, ipguard, llm, publish as pub, render as rnd
 
 router = APIRouter(prefix="/api")
 PROMPT_DIR = Path(__file__).resolve().parent / "prompts"
@@ -161,16 +162,21 @@ def list_articles():
     return {"items": cs.list_articles()}
 
 
+def _next_slug() -> str:
+    """按当天日期取下一个可用编号。"""
+    today = datetime.date.today().isoformat()
+    n = 1
+    while (cs.ARTICLES_DIR / f"{today}-{n:03d}").exists():
+        n += 1
+    return f"{today}-{n:03d}"
+
+
 @router.post("/articles")
 def create_article(payload: dict):
     title = (payload.get("title") or "新文章").strip()[:60]
     slug = (payload.get("slug") or "").strip()
     if not slug:
-        today = datetime.date.today().isoformat()
-        n = 1
-        while (cs.ARTICLES_DIR / f"{today}-{n:03d}").exists():
-            n += 1
-        slug = f"{today}-{n:03d}"
+        slug = _next_slug()
     if not re.fullmatch(r"[\w\u4e00-\u9fff\-]{1,40}", slug):
         raise HTTPException(400, "文章名只能用中文、字母、数字、横线")
     try:
@@ -203,6 +209,80 @@ def save_article(slug: str, payload: dict):
     cs.write_article(slug, text)
     meta, _ = cs.parse(text)
     return {"ok": True, "title": meta.get("title", ""), "items": cs.list_articles()}
+
+
+# ── 导入外来文稿 ────────────────────────────────────────────
+
+@router.post("/import")
+def import_article(payload: dict):
+    """把 .md / .txt / .docx 转成一篇新文章。
+
+    流程：校验 → 建目录 → 解析（图片会落进 images/）→ 写 md → 套模板。
+    解析失败会把刚建的目录整个删掉，不留半成品。
+    """
+    filename = str(payload.get("filename") or "").strip()
+    data = payload.get("data")
+    if not filename:
+        raise HTTPException(400, detail={"code": "E_ARGS", "msg": "缺少文件名"})
+    if data is None or data == "":
+        raise HTTPException(400, detail={"code": "E_EMPTY", "msg": "文件是空的（0 字节）"})
+
+    try:
+        raw = base64.b64decode(data, validate=False)
+    except Exception:
+        raise HTTPException(400, detail={"code": "E_B64", "msg": "文件内容解析失败"})
+
+    # 先做便宜的前置校验，避免为一个坏文件建目录
+    try:
+        importers.check_size(raw)
+        kind = importers.sniff(filename, raw)
+        if kind == "doc":
+            raise importers.DocOldError(
+                "这是 Word 97-2003 格式（.doc），读不了。"
+                "用 Word 或 WPS「另存为」.docx 后再导入")
+        if kind == "other":
+            raise importers.ExtError(
+                "文件内容和扩展名对不上，可能已损坏或者不是文档。支持 .md、.txt、.docx")
+    except importers.ImportError_ as e:
+        raise HTTPException(400, detail={"code": e.code, "msg": str(e)})
+
+    slug = _next_slug()
+    title_hint = Path(filename).stem[:40] or "导入的文稿"
+    cs.create_article(slug, title_hint)
+    d = cs.ARTICLES_DIR / slug
+
+    try:
+        meta, body, warnings, _ = importers.parse(filename, raw, d / "images")
+    except importers.ImportError_ as e:
+        shutil.rmtree(d, ignore_errors=True)
+        raise HTTPException(400, detail={"code": e.code, "msg": str(e)})
+    except Exception as e:  # noqa: BLE001
+        shutil.rmtree(d, ignore_errors=True)
+        raise HTTPException(500, detail={"code": "E_UNKNOWN", "msg": f"导入失败：{e}"})
+
+    title = (meta.get("title") or title_hint).strip()[:80]
+    meta["title"] = title
+    # 固定字段顺序，其余（date 等）跟在后面
+    order = ("title", "lead", "digest", "author", "date")
+    lines = [f"{k}: {meta[k]}" for k in order if meta.get(k)]
+    lines += [f"{k}: {v}" for k, v in meta.items() if k not in order and v]
+    text = "---\n" + "\n".join(lines) + f"\n---\n\n{body}\n"
+    try:
+        cs.write_article(slug, text)
+    except OSError as e:
+        shutil.rmtree(d, ignore_errors=True)
+        raise HTTPException(500, detail={"code": "E_WRITE", "msg": f"写入失败：{e}"})
+
+    tpl = str(payload.get("template") or "").strip()
+    if tpl:
+        cfg = cs.load_preset(tpl)
+        if cfg:
+            cs.save_override(slug, cfg)
+
+    return {"ok": True, "slug": slug, "title": title, "kind": kind,
+            "chars": len(re.sub(r"\s", "", body)),
+            "images": len(list((d / "images").glob("*"))) if (d / "images").is_dir() else 0,
+            "warnings": warnings}
 
 
 # ── 渲染 ────────────────────────────────────────────────────

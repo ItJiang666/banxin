@@ -30,7 +30,15 @@ async function api(path, opts = {}) {
   const raw = await res.text();
   let data = null;
   try { data = raw ? JSON.parse(raw) : null; } catch { data = { detail: raw }; }
-  if (!res.ok) throw new Error((data && (data.detail || data.msg)) || ('HTTP ' + res.status));
+  if (!res.ok) {
+    // detail 可能是字符串，也可能是 {code, msg}（导入接口用它区分错误类型）
+    const d = data && data.detail;
+    const msg = typeof d === 'string' ? d
+      : (d && (d.msg || d.detail)) || (data && data.msg) || ('HTTP ' + res.status);
+    const err = new Error(msg);
+    err.code = (d && d.code) || null;
+    throw err;
+  }
   return data;
 }
 
@@ -1392,6 +1400,104 @@ async function uploadCover(file) {
   }
 }
 
+// ── 导入文稿 ─────────────────────────────────────
+
+let importFile = null;
+
+function setImportMsg(text, bad) {
+  const el = $('#importMsg');
+  el.textContent = text || '';
+  el.classList.toggle('bad', !!bad);
+}
+
+function resetImport() {
+  importFile = null;
+  $('#importFileName').textContent = '';
+  $('#importFileMeta').textContent = '';
+  $('#importFileInfo').classList.add('hidden');
+  $('#importDrop').classList.remove('hidden');
+  $('#btnDoImport').disabled = true;
+  $('#btnDoImport').textContent = '开始导入';
+  setImportMsg('');
+}
+
+async function openImportModal() {
+  $('#importModal').classList.remove('hidden');
+  $('#importPick').classList.remove('hidden');
+  $('#importDone').classList.add('hidden');
+  resetImport();
+  // 模板不能沿用上一次的选择：连着导入两篇时，第二篇会被静默套上第一篇的模板
+  $('#importTpl').selectedIndex = 0;
+  if (!$('#importTpl').dataset.filled) {
+    try {
+      const r = await api('/presets');
+      (r.items || []).forEach((p) => {
+        const o = document.createElement('option');
+        o.value = p.id;
+        o.textContent = `${p.name}（${p.cat || '模板'}）`;
+        $('#importTpl').appendChild(o);
+      });
+      $('#importTpl').dataset.filled = '1';
+    } catch (e) { /* 模板拉不到不影响导入 */ }
+  }
+}
+
+async function pickImportFile(file) {
+  if (!file) return;
+  const dot = file.name.lastIndexOf('.');
+  const ext = (dot >= 0 ? file.name.slice(dot) : '').toLowerCase();
+  if (!['.md', '.markdown', '.txt', '.docx'].includes(ext)) {
+    return setImportMsg(`不支持 ${ext || '这种'} 文件。可以导入 .md、.txt、.docx`, true);
+  }
+  if (!file.size) return setImportMsg('文件是空的（0 字节）', true);
+  if (file.size > 10 * 1024 * 1024) {
+    return setImportMsg(`文件 ${(file.size / 1048576).toFixed(1)}MB，超过 10MB 上限`, true);
+  }
+  const dataUrl = await readAsDataUrl(file);
+  importFile = { name: file.name, data: String(dataUrl).split(',')[1] || '' };
+  $('#importFileName').textContent = file.name;
+  $('#importFileMeta').textContent = file.size > 1024 * 1024
+    ? `${(file.size / 1048576).toFixed(1)}MB` : `${Math.round(file.size / 1024)}KB`;
+  $('#importFileInfo').classList.remove('hidden');
+  $('#importDrop').classList.add('hidden');
+  $('#btnDoImport').disabled = false;
+  setImportMsg('');
+}
+
+async function doImport() {
+  if (!importFile) return;
+  const btn = $('#btnDoImport');
+  btn.disabled = true;
+  btn.textContent = '解析中…';
+  setImportMsg('');
+  try {
+    const r = await api('/import', {
+      method: 'POST',
+      body: {
+        filename: importFile.name,
+        data: importFile.data,
+        template: $('#importTpl').value,
+      },
+    });
+    $('#importPick').classList.add('hidden');
+    $('#importDone').classList.remove('hidden');
+    $('#importResult').innerHTML =
+      `<b>${esc(r.title)}</b><span>${r.chars} 字${r.images ? ` · ${r.images} 张图` : ''}</span>`;
+    const w = r.warnings || [];
+    $('#importWarn').innerHTML = w.map((x) => `<li>${esc(x)}</li>`).join('');
+    $('#importWarn').classList.toggle('hidden', !w.length);
+    $('#btnImportFinish').dataset.slug = r.slug;
+    await loadArticles(true);
+    await openArticle(r.slug);
+    toast('已导入，看一眼排版再调');
+  } catch (e) {
+    setImportMsg(e.message || '导入失败', true);
+    btn.disabled = false;
+  } finally {
+    btn.textContent = '开始导入';
+  }
+}
+
 // ── 草稿 ─────────────────────────────────────────
 
 async function loadDrafts() {
@@ -1730,6 +1836,16 @@ async function boot() {
       toast('已创建：' + r.slug);
     } catch (e) { toast(e.message, true); }
   };
+
+  // 导入文稿
+  $('#btnImport').onclick = openImportModal;
+  $('#btnCloseImport').onclick = () => $('#importModal').classList.add('hidden');
+  $('#importDrop').onclick = () => $('#importFile').click();
+  $('#importFile').onchange = (e) => { pickImportFile(e.target.files[0]); e.target.value = ''; };
+  bindDrop($('#importDrop'), (files) => { if (files[0]) pickImportFile(files[0]); });
+  $('#btnImportClear').onclick = resetImport;
+  $('#btnDoImport').onclick = doImport;
+  $('#btnImportFinish').onclick = () => $('#importModal').classList.add('hidden');
 
   // 配图
   $('#btnInsertImg').onclick = () => openImageModal('current');

@@ -45,7 +45,7 @@ echo [1/3] 解释器 %PY%
 
 rem ---------- 2. 依赖 ----------
 echo [2/3] 检查依赖（首次需要联网，约半分钟）...
-%PY% -c "import fastapi, uvicorn, jinja2, httpx, markdown, bs4, PIL, requests" >nul 2>nul
+%PY% -c "import fastapi, uvicorn, jinja2, httpx, markdown, bs4, PIL, requests, docx" >nul 2>nul
 if errorlevel 1 (
   echo       正在安装...
   %PY% -m pip install -r requirements.txt --disable-pip-version-check -q
