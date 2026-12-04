@@ -1,0 +1,22 @@
+# 密钥与运行时缓存，绝不入库
+config/wechat.json
+config/llm.json
+.cache/
+token.json
+
+# 稿件属于个人内容，默认不入库；想放示例就单独建 examples/
+articles/
+
+# 生成物
+__pycache__/
+*.pyc
+.venv/
+
+# 编辑器与系统
+.idea/
+.vscode/
+Thumbs.db
+desktop.ini
+
+# 编辑器中转
+config/*.tmp

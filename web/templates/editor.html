@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>公众号排版编辑器</title>
+<link rel="stylesheet" href="/static/style.css?v={{ v }}">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand"><span class="dot"></span>公众号排版编辑器</div>
+
+  <div class="top-mid">
+    <select id="articleSel" title="选择文章"></select>
+    <button class="ghost" id="btnNew" title="新建文章">＋</button>
+  </div>
+
+  <div class="top-right">
+    <button class="accent" id="btnGen" title="用大模型出稿">✧ AI 出稿</button>
+    <div class="scope" title="保存到哪一层">
+      <label><input type="radio" name="scope" value="global" checked><span>全局</span></label>
+      <label><input type="radio" name="scope" value="article"><span>本篇</span></label>
+    </div>
+    <button class="ghost" id="btnSave">保存 <kbd>Ctrl+S</kbd></button>
+    <button class="ghost" id="btnTemplate">模板</button>
+    <button class="ghost" id="btnExport" title="导出当前样式">导出</button>
+    <button class="primary" id="btnDraft">建草稿</button>
+    <button class="ghost icon" id="btnSettings" title="设置">⚙</button>
+  </div>
+</header>
+
+<main class="grid">
+
+  <aside class="col left">
+    <div class="col-head">
+      <span>样式</span>
+      <button class="mini" id="btnReset" title="恢复默认">重置</button>
+    </div>
+    <div id="configPanel" class="scroll"></div>
+  </aside>
+
+  <section class="col center" id="centerCol">
+    <div class="stage">
+      <div class="phone-wrap">
+        <div class="phone">
+          <div class="phone-top"><span>9:41</span><span>●●● ⏻</span></div>
+          <div class="phone-nav"><span>‹</span><span class="t">公众号</span><span class="d">···</span></div>
+          <iframe id="preview" title="预览"></iframe>
+        </div>
+        <div class="phone-cap">390px 真机宽度</div>
+      </div>
+
+      <div class="cover-wrap">
+        <div class="cover-card" id="coverCard" title="点击上传、生成或更换封面">
+          <img id="coverImg" alt="封面">
+          <div class="cover-edit">更换封面</div>
+        </div>
+        <div class="cover-cap"><span id="coverSrc">封面</span> · 900×383<i id="coverSpin" class="spin"></i></div>
+      </div>
+    </div>
+
+    <div class="editor">
+      <div class="editor-bar">
+        <span class="lbl">Markdown</span>
+        <span id="saveState" class="state"></span>
+        <button class="mini" id="btnInsertImg">＋ 配图</button>
+      </div>
+      <textarea id="editor" spellcheck="false" placeholder="在这里写 Markdown……"></textarea>
+    </div>
+
+    <!-- 生成向导：覆盖在中栏上方，宽度随中栏，阅读空间充足 -->
+    <div class="drawer split hidden" id="genDrawer">
+      <div class="drawer-head">
+        <div>
+          <b>AI 出稿</b>
+          <span class="sub">选题 → 大纲 → 正文。手机预览一直在上方，边生成边校对</span>
+        </div>
+        <div class="drawer-tools">
+          <button class="mini" id="btnGenMode" title="在全屏与分屏之间切换">⤢ 全屏编辑</button>
+          <button class="mini" id="btnCloseGen">完成，回到预览</button>
+        </div>
+      </div>
+      <div class="drawer-body scroll">
+        <div class="gen-inner">
+
+          <section class="gen-step">
+            <div class="step-no">1</div>
+            <div class="step-main">
+              <h4>说清写什么</h4>
+              <div class="field">
+                <label class="lb" for="genTopic">方向</label>
+                <textarea id="genTopic" rows="2" placeholder="例：大模型对内容生产的影响，写给非技术读者"></textarea>
+              </div>
+              <div class="row3">
+                <div class="field"><label class="lb" for="genAudience">目标读者</label>
+                  <input id="genAudience" value="公众号读者"></div>
+                <div class="field"><label class="lb" for="genWords">期望字数</label>
+                  <input id="genWords" type="number" value="2200" min="600" max="6000" step="100"></div>
+                <div class="field"><label class="lb" for="genTone">语气</label>
+                  <input id="genTone" value="克制、平实、不用感叹号"></div>
+              </div>
+              <div class="examples">
+                <span>试试：</span>
+                <button data-ex="大模型对内容生产的影响，写给非技术读者">AI 与内容生产</button>
+                <button data-ex="一个行业被 AI 改造通常经历哪三个阶段">行业改造三阶段</button>
+                <button data-ex="同样的工具，为什么有人用得好有人用不好">工具与人的差距</button>
+              </div>
+              <button class="primary" id="btnTopics">① 出选题</button>
+            </div>
+          </section>
+
+          <section class="gen-step" id="stepTopics" hidden>
+            <div class="step-no">2</div>
+            <div class="step-main">
+              <h4>选一个角度</h4>
+              <div id="topicList" class="topic-grid"></div>
+              <button class="primary" id="btnOutline" disabled>② 出大纲</button>
+            </div>
+          </section>
+
+          <section class="gen-step" id="stepOutline" hidden>
+            <div class="step-no">3</div>
+            <div class="step-main">
+              <h4>过一遍大纲，可以改</h4>
+              <div id="outlineBox" class="outline-box"></div>
+              <div class="gen-actions">
+                <button class="ghost" id="btnAddSec">＋ 加一节</button>
+                <button class="primary" id="btnGenDraft">③ 生成正文</button>
+              </div>
+              <div id="genProgress" class="progress hidden"><div class="bar"></div><span></span></div>
+              <p class="tip">生成会覆盖编辑器里的正文，建议先保存。</p>
+            </div>
+          </section>
+
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <aside class="col right">
+    <div class="tabs">
+      <button data-tab="issues" class="on">体检</button>
+      <button data-tab="drafts">草稿</button>
+    </div>
+    <div class="tab-body scroll" id="tab-issues"></div>
+    <div class="tab-body scroll hidden" id="tab-drafts"></div>
+  </aside>
+
+</main>
+
+<!-- 设置 -->
+<div class="modal hidden" id="modal">
+  <div class="modal-card">
+    <div class="modal-head"><span id="modalTitle">设置</span>
+      <button class="mini" id="btnCloseModal">关闭</button></div>
+    <div class="modal-body scroll" id="modalBody"></div>
+  </div>
+</div>
+
+<!-- 模板画廊 -->
+<div class="modal hidden" id="templateModal">
+  <div class="modal-card wide">
+    <div class="modal-head"><span>内容模板 · 12 套</span>
+      <div>
+        <button class="mini" id="btnSavePreset">存为我的模板</button>
+        <button class="mini" id="btnCloseTemplate">关闭</button>
+      </div>
+    </div>
+    <div class="modal-body scroll">
+      <div class="tpl-cats" id="tplCats"></div>
+      <div class="tpl-grid" id="tplGrid"></div>
+      <div class="tpl-foot">
+        <label class="filebtn">导入样式 JSON<input type="file" id="importFile" accept=".json" hidden></label>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 配图 -->
+<div class="modal hidden" id="imageModal">
+  <div class="modal-card wide">
+    <div class="modal-head"><span>配图</span>
+      <button class="mini" id="btnCloseImage">关闭</button></div>
+    <div class="modal-body">
+      <div class="subtabs">
+        <button data-itab="current" class="on">正文配图</button>
+        <button data-itab="upload">本地上传</button>
+        <button data-itab="library">图库</button>
+        <button data-itab="ai">AI 生图</button>
+      </div>
+
+      <div class="itab" id="itab-current">
+        <div id="curList"></div>
+      </div>
+
+      <div class="itab hidden" id="itab-upload">
+        <div class="dropzone" id="dropzone">
+          <div class="dz-icon">
+            <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                 stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 16V4M12 4l-4 4M12 4l4 4"/><path d="M4 17v2a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-2"/>
+            </svg>
+          </div>
+          <p>把图片拖到这里，或点击选择</p>
+          <small>支持 png / jpg / webp，可多选。会自动转成微信能收的格式并压到 1MB 内；<br>上传后先预览、填图注，再插入正文。</small>
+          <input type="file" id="fileInput" accept="image/*" multiple hidden>
+        </div>
+        <div id="upPending"></div>
+      </div>
+
+      <div class="itab hidden" id="itab-library">
+        <div class="img-grid" id="imgGrid"></div>
+        <div class="pick-bar hidden" id="pickBar">
+          <input id="pickCap" placeholder="图注（可留空）；多张时会自动编号">
+          <button class="primary" id="btnPickInsert">插入正文</button>
+        </div>
+      </div>
+
+      <div class="itab hidden" id="itab-ai">
+        <div class="field">
+          <div class="lb-row">
+            <label class="lb" for="aiPrompt">画面描述</label>
+            <button class="mini" id="btnAiSuggest"
+                    title="根据光标所在的段落，让模型写一段画面描述，并给出图注建议">✧ 按这段内容写描述</button>
+          </div>
+          <textarea id="aiPrompt" rows="3" placeholder="例：浅灰色背景，左侧一条深灰竖线，简洁的信息图风格，无文字"></textarea>
+          <div class="hint" id="aiHint">描述里不要要求画面出现文字，模型画不准字。</div>
+        </div>
+        <div class="field">
+          <label class="lb" for="aiSize">尺寸</label>
+          <select id="aiSize">
+            <option value="1024x1024" selected>方形 1024</option>
+            <option value="1536x1024">横向 3:2</option>
+            <option value="1024x1536">纵向 2:3</option>
+          </select>
+          <div class="hint">部分服务商只支持方形，会自动回退</div>
+        </div>
+        <button class="primary block" id="btnGenImage">生成插图</button>
+        <div id="aiResult" class="ai-result"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 封面 -->
+<div class="modal hidden" id="coverModal">
+  <div class="modal-card wide">
+    <div class="modal-head"><span>封面</span>
+      <div class="drawer-tools">
+        <button class="primary" id="btnCvSave">保存</button>
+        <button class="mini" id="btnCloseCover">完成</button>
+      </div></div>
+    <div class="modal-body">
+      <div class="cover-live-wrap">
+        <div class="cover-live"><img id="cvImg" alt="封面预览"><i id="cvSpin" class="spin"></i></div>
+        <div class="cover-side">
+          <div class="cv-kv" id="cvStatus"></div>
+          <!-- 放在面板顶部：不管在哪个标签下，想撤销都找得到 -->
+          <button class="ghost" id="btnCvRevert">恢复版式封面</button>
+          <p class="tip">封面固定 900×383（2.35:1），这是公众号列表页的裁切比例。<br>
+             任何改动都会即时预览，点「保存」才会写进配置。</p>
+        </div>
+      </div>
+
+      <div class="subtabs" id="cvTabs">
+        <button data-ctab="ai" class="on">按标题生成</button>
+        <button data-ctab="upload">上传封面图</button>
+        <button data-ctab="library">从图库选</button>
+      </div>
+
+      <div class="ctab" id="ctab-ai">
+        <div class="field">
+          <div class="lb-row">
+            <label class="lb" for="cvPrompt">画面描述（可以改）</label>
+            <button class="mini" id="btnCvRewrite" title="让模型按标题重新构思一次">✧ 重新构思</button>
+          </div>
+          <textarea id="cvPrompt" rows="3" placeholder="正在根据标题构思…"></textarea>
+          <div class="hint" id="cvHint"></div>
+        </div>
+        <div class="row2">
+          <div class="field"><label class="lb" for="cvStyle">风格</label>
+            <select id="cvStyle">
+              <option value="插画" selected>极简插画</option>
+              <option value="摄影">摄影感</option>
+              <option value="几何">几何抽象</option>
+              <option value="水彩">水彩手绘</option>
+            </select></div>
+          <div class="field"><span class="lb">标题文字</span>
+            <label class="switch">
+              <input type="checkbox" id="cvText"><span class="track"></span><span class="lab">在图上叠印标题</span>
+            </label>
+            <div class="hint">关闭则封面只显示图片本身</div></div>
+        </div>
+        <div class="row">
+          <button class="primary" id="btnCvGen">生成封面</button>
+          <span class="tip">不满意就再点一次，会换一张；旧的那张自动清理。</span>
+        </div>
+        <p class="tip">生成约 10–40 秒。画面主体会留在右侧，左侧压白后叠印标题、品牌和日期。</p>
+      </div>
+
+      <div class="ctab hidden" id="ctab-upload">
+        <div class="dropzone" id="cvDropzone">
+          <div class="dz-icon">
+            <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                 stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 16V4M12 4l-4 4M12 4l4 4"/><path d="M4 17v2a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-2"/>
+            </svg>
+          </div>
+          <p>把做好的封面拖到这里，或点击选择</p>
+          <small>任何比例都行，会按 2.35:1 居中裁切成 900×383。主体请放在画面中间。</small>
+          <input type="file" id="cvFile" accept="image/*" hidden>
+        </div>
+      </div>
+
+      <div class="ctab hidden" id="ctab-library">
+        <div class="img-grid" id="cvGrid"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="toast" class="toast"></div>
+<script src="/static/app.js?v={{ v }}"></script>
+</body>
+</html>

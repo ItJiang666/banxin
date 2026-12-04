@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "name": "橙黑资讯",
+  "cat": "资讯",
+  "desc": "自动编号，段距紧，信息密度高",
+  "order": 7,
+  "colors": {
+    "accent": "#c2410c",
+    "text": "#2e231d",
+    "muted": "#9a8073",
+    "tint": "#fdf6f1",
+    "line": "#f3e2d5",
+    "quote": "#7a5342"
+  },
+  "layout": {
+    "font_size": 16,
+    "line_height": 1.78,
+    "letter_spacing": 0.35,
+    "para_gap": 20,
+    "heading_size": 20,
+    "heading_style": "number",
+    "radius": 4,
+    "lead_block": true,
+    "caption_align": "center",
+    "para_indent": false,
+    "text_align": "left",
+    "quote_style": "plain"
+  },
+  "cover": {
+    "bg": "#fffcf9",
+    "template": "left-bar",
+    "bar_width": 4,
+    "brand": "",
+    "show_date": true,
+    "custom_image": ""
+  },
+  "publish": {
+    "author": "",
+    "comments": true,
+    "digest_source": "manual"
+  }
+}

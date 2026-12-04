@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "name": "黑白报纸",
+  "cat": "极简",
+  "desc": "无彩色，下划线标题，两端对齐像铅字",
+  "order": 3,
+  "colors": {
+    "accent": "#111111",
+    "text": "#1a1a1a",
+    "muted": "#8c8c8c",
+    "tint": "#f4f4f4",
+    "line": "#dcdcdc",
+    "quote": "#4a4a4a"
+  },
+  "layout": {
+    "font_size": 16,
+    "line_height": 1.78,
+    "letter_spacing": 0.6,
+    "para_gap": 24,
+    "heading_size": 20,
+    "heading_style": "underline",
+    "radius": 0,
+    "lead_block": true,
+    "caption_align": "center",
+    "para_indent": false,
+    "text_align": "justify",
+    "quote_style": "box"
+  },
+  "cover": {
+    "bg": "#ffffff",
+    "template": "left-bar",
+    "bar_width": 6,
+    "brand": "",
+    "show_date": true,
+    "custom_image": ""
+  },
+  "publish": {
+    "author": "",
+    "comments": true,
+    "digest_source": "manual"
+  }
+}

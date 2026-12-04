@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "name": "雾紫文艺",
+  "cat": "生活",
+  "desc": "加粗标题、首行缩进、宽行距，适合散文",
+  "order": 12,
+  "colors": {
+    "accent": "#6b5b95",
+    "text": "#2f2a3d",
+    "muted": "#8c85a3",
+    "tint": "#f6f4fb",
+    "line": "#e7e2f4",
+    "quote": "#5a5170"
+  },
+  "layout": {
+    "font_size": 16,
+    "line_height": 1.9,
+    "letter_spacing": 0.35,
+    "para_gap": 26,
+    "heading_size": 18,
+    "heading_style": "bold",
+    "radius": 12,
+    "lead_block": true,
+    "caption_align": "center",
+    "para_indent": true,
+    "text_align": "left",
+    "quote_style": "plain"
+  },
+  "cover": {
+    "bg": "#fcfbff",
+    "template": "center",
+    "bar_width": 4,
+    "brand": "",
+    "show_date": true,
+    "custom_image": ""
+  },
+  "publish": {
+    "author": "",
+    "comments": true,
+    "digest_source": "manual"
+  }
+}

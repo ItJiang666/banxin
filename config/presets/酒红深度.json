@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "name": "酒红深度",
+  "cat": "商务",
+  "desc": "首行缩进两格，浓重克制，适合长文",
+  "order": 5,
+  "colors": {
+    "accent": "#8c2f39",
+    "text": "#33262a",
+    "muted": "#94757b",
+    "tint": "#fbf3f4",
+    "line": "#eddfe1",
+    "quote": "#68454c"
+  },
+  "layout": {
+    "font_size": 16,
+    "line_height": 1.85,
+    "letter_spacing": 0.35,
+    "para_gap": 24,
+    "heading_size": 20,
+    "heading_style": "bar",
+    "radius": 0,
+    "lead_block": true,
+    "caption_align": "center",
+    "para_indent": true,
+    "text_align": "justify",
+    "quote_style": "bar"
+  },
+  "cover": {
+    "bg": "#fdfafa",
+    "template": "left-bar",
+    "bar_width": 4,
+    "brand": "",
+    "show_date": true,
+    "custom_image": ""
+  },
+  "publish": {
+    "author": "",
+    "comments": true,
+    "digest_source": "manual"
+  }
+}

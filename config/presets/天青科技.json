@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "name": "天青科技",
+  "cat": "资讯",
+  "desc": "编号标题，无导语块，适合产品说明",
+  "order": 8,
+  "colors": {
+    "accent": "#0e7490",
+    "text": "#1e3339",
+    "muted": "#7d949b",
+    "tint": "#f0f9fb",
+    "line": "#d9ecf2",
+    "quote": "#3d6169"
+  },
+  "layout": {
+    "font_size": 16,
+    "line_height": 1.78,
+    "letter_spacing": 0.35,
+    "para_gap": 21,
+    "heading_size": 19,
+    "heading_style": "number",
+    "radius": 10,
+    "lead_block": false,
+    "caption_align": "center",
+    "para_indent": false,
+    "text_align": "justify",
+    "quote_style": "bar"
+  },
+  "cover": {
+    "bg": "#fbfdfe",
+    "template": "center",
+    "bar_width": 4,
+    "brand": "",
+    "show_date": true,
+    "custom_image": ""
+  },
+  "publish": {
+    "author": "",
+    "comments": true,
+    "digest_source": "manual"
+  }
+}

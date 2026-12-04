@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "name": "樱花粉",
+  "cat": "生活",
+  "desc": "居中封面，方框引用，大圆角",
+  "order": 11,
+  "colors": {
+    "accent": "#b8506f",
+    "text": "#3a2a30",
+    "muted": "#9c8189",
+    "tint": "#fdf2f5",
+    "line": "#f6e0e7",
+    "quote": "#7a5460"
+  },
+  "layout": {
+    "font_size": 16,
+    "line_height": 1.85,
+    "letter_spacing": 0.35,
+    "para_gap": 24,
+    "heading_size": 18,
+    "heading_style": "bar",
+    "radius": 14,
+    "lead_block": true,
+    "caption_align": "center",
+    "para_indent": false,
+    "text_align": "left",
+    "quote_style": "box"
+  },
+  "cover": {
+    "bg": "#fffafb",
+    "template": "center",
+    "bar_width": 4,
+    "brand": "",
+    "show_date": true,
+    "custom_image": ""
+  },
+  "publish": {
+    "author": "",
+    "comments": true,
+    "digest_source": "manual"
+  }
+}

@@ -1,0 +1,11 @@
+# 批处理必须是 CRLF。存成 LF 的话，下载 ZIP 的人双击就是一闪就关，
+# cmd 解析 if 块结构时会直接报语法错误。
+*.bat text eol=crlf
+*.cmd text eol=crlf
+
+# 图片按二进制处理，别让 Git 去猜换行
+*.png binary
+*.jpg binary
+
+# 其余文本交给 Git 自动判断
+* text=auto

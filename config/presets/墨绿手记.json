@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "name": "墨绿手记",
+  "cat": "商务",
+  "desc": "方框引用，底部色带封面，适合复盘",
+  "order": 6,
+  "colors": {
+    "accent": "#1f6f5c",
+    "text": "#2c3a35",
+    "muted": "#7b8a84",
+    "tint": "#f1f7f4",
+    "line": "#e2ece8",
+    "quote": "#51645c"
+  },
+  "layout": {
+    "font_size": 16,
+    "line_height": 1.8,
+    "letter_spacing": 0.35,
+    "para_gap": 23,
+    "heading_size": 19,
+    "heading_style": "bar",
+    "radius": 6,
+    "lead_block": true,
+    "caption_align": "center",
+    "para_indent": false,
+    "text_align": "left",
+    "quote_style": "box"
+  },
+  "cover": {
+    "bg": "#f8fbf9",
+    "template": "bottom-band",
+    "bar_width": 4,
+    "brand": "",
+    "show_date": true,
+    "custom_image": ""
+  },
+  "publish": {
+    "author": "",
+    "comments": true,
+    "digest_source": "manual"
+  }
+}

@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "name": "藏蓝文档",
+  "cat": "商务",
+  "desc": "下划线标题，居中封面，偏公文",
+  "order": 4,
+  "colors": {
+    "accent": "#23406e",
+    "text": "#1f2a3d",
+    "muted": "#7c899f",
+    "tint": "#f2f5fa",
+    "line": "#dfe6f0",
+    "quote": "#44536b"
+  },
+  "layout": {
+    "font_size": 16,
+    "line_height": 1.8,
+    "letter_spacing": 0.35,
+    "para_gap": 22,
+    "heading_size": 20,
+    "heading_style": "underline",
+    "radius": 3,
+    "lead_block": true,
+    "caption_align": "center",
+    "para_indent": false,
+    "text_align": "justify",
+    "quote_style": "box"
+  },
+  "cover": {
+    "bg": "#fbfcfe",
+    "template": "center",
+    "bar_width": 4,
+    "brand": "",
+    "show_date": true,
+    "custom_image": ""
+  },
+  "publish": {
+    "author": "",
+    "comments": true,
+    "digest_source": "manual"
+  }
+}

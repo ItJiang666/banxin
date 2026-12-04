@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "name": "素白留白",
+  "cat": "极简",
+  "desc": "纯白底、超宽行距、无导语块，最安静",
+  "order": 2,
+  "colors": {
+    "accent": "#111111",
+    "text": "#1a1a1a",
+    "muted": "#9a9a9a",
+    "tint": "#ffffff",
+    "line": "#ececec",
+    "quote": "#555555"
+  },
+  "layout": {
+    "font_size": 16,
+    "line_height": 1.95,
+    "letter_spacing": 0.35,
+    "para_gap": 30,
+    "heading_size": 20,
+    "heading_style": "bold",
+    "radius": 0,
+    "lead_block": false,
+    "caption_align": "center",
+    "para_indent": false,
+    "text_align": "left",
+    "quote_style": "plain"
+  },
+  "cover": {
+    "bg": "#ffffff",
+    "template": "center",
+    "bar_width": 4,
+    "brand": "",
+    "show_date": true,
+    "custom_image": ""
+  },
+  "publish": {
+    "author": "",
+    "comments": true,
+    "digest_source": "manual"
+  }
+}

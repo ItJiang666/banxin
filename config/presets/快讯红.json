@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "name": "快讯红",
+  "cat": "资讯",
+  "desc": "大字号编号标题，底部色带，像早报",
+  "order": 9,
+  "colors": {
+    "accent": "#b91c1c",
+    "text": "#231f1f",
+    "muted": "#8f7f7f",
+    "tint": "#fdf4f4",
+    "line": "#f2dede",
+    "quote": "#6b4a4a"
+  },
+  "layout": {
+    "font_size": 16,
+    "line_height": 1.78,
+    "letter_spacing": 0.2,
+    "para_gap": 18,
+    "heading_size": 21,
+    "heading_style": "number",
+    "radius": 0,
+    "lead_block": false,
+    "caption_align": "center",
+    "para_indent": false,
+    "text_align": "left",
+    "quote_style": "box"
+  },
+  "cover": {
+    "bg": "#fffafa",
+    "template": "bottom-band",
+    "bar_width": 4,
+    "brand": "",
+    "show_date": true,
+    "custom_image": ""
+  },
+  "publish": {
+    "author": "",
+    "comments": true,
+    "digest_source": "manual"
+  }
+}

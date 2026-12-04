@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "name": "暖陶",
+  "cat": "生活",
+  "desc": "首行缩进加柔角，暖色亲和",
+  "order": 10,
+  "colors": {
+    "accent": "#a8623f",
+    "text": "#3a302a",
+    "muted": "#94867c",
+    "tint": "#faf3ee",
+    "line": "#f0e4dc",
+    "quote": "#6b564a"
+  },
+  "layout": {
+    "font_size": 16,
+    "line_height": 1.82,
+    "letter_spacing": 0.35,
+    "para_gap": 22,
+    "heading_size": 19,
+    "heading_style": "bar",
+    "radius": 8,
+    "lead_block": true,
+    "caption_align": "center",
+    "para_indent": true,
+    "text_align": "left",
+    "quote_style": "plain"
+  },
+  "cover": {
+    "bg": "#fdfaf7",
+    "template": "bottom-band",
+    "bar_width": 4,
+    "brand": "",
+    "show_date": true,
+    "custom_image": ""
+  },
+  "publish": {
+    "author": "",
+    "comments": true,
+    "digest_source": "manual"
+  }
+}
