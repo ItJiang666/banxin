@@ -109,7 +109,7 @@ def convert(md_text: str, style: dict, lead: str | None = None) -> str:
         for row_line in raw.replace("\t", "    ").split("\n"):
             row = soup.new_tag("p")
             row["style"] = ("margin:0;font-family:Menlo,Consolas,monospace;font-size:13px;"
-                            "line-height:1.75;white-space:nowrap;"
+                            "line-height:1.75;white-space:pre-wrap;word-break:break-all;"
                             f"color:{text_c};")
             # 行首缩进的空格必须换成不换行空格，否则 HTML 折叠成 0
             row.append(NavigableString(row_line.replace(" ", "\u00a0")

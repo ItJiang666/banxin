@@ -208,7 +208,9 @@ function buildDoc(articleHtml) {
   const title = meta.title || '（未填标题）';
   const author = meta.author || c.publish?.author || '';
   const date = S.date || localDateDot();
-  const metaLine = ['文 ｜ ' + (author || '　'), c.cover?.show_date === false ? '' : date]
+  // 没填作者时只显示日期，否则会出现「文 ｜ · 2026.12.04」这种悬空分隔符
+  const metaLine = [author ? `文 ｜ ${author}` : '',
+                    c.cover?.show_date === false ? '' : date]
     .filter(Boolean).join(' · ');
   const fs = c.layout?.font_size || 16;
 
