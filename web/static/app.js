@@ -1267,7 +1267,8 @@ function syncCoverUI() {
   const c = (S.config && S.config.cover) || {};
   const st = coverState(c);
   const cap = $('#coverSrc');
-  if (cap) cap.textContent = `${st.label}${st.name ? ' · ' + st.name : ''} · 900×383`;
+  // 尺寸由模板里的静态文字负责，这里只写来源，否则会拼成「版式封面 · 900×383 · 900×383」
+  if (cap) cap.textContent = `${st.label}${st.name ? ' · ' + st.name : ''}`;
   const w = $('#coverWidgetSrc');
   if (w) w.textContent = st.kind === 'template' ? '未设置，用版式合成' : `${st.label}${st.name ? ' · ' + st.name : ''}`;
   if ($('#coverModal').classList.contains('hidden')) return;
