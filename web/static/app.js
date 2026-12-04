@@ -70,6 +70,15 @@ function parseFm(text) {
 function renderConfigPanel() {
   const box = $('#configPanel');
   box.innerHTML = '';
+  if (!S.config) {
+    box.innerHTML = `<div class="empty-block" style="margin:14px">
+      <b>还没有打开文章</b>
+      <small>样式是跟着文章走的。先建一篇，左侧才会出现可调的选项。</small>
+      <button class="primary" id="btnMakeFirst">新建一篇文章</button>
+    </div>`;
+    box.querySelector('#btnMakeFirst').onclick = () => $('#btnNew').click();
+    return;
+  }
   S.schema.forEach((g) => {
     const section = document.createElement('section');
     section.className = 'group';
@@ -293,6 +302,18 @@ async function loadArticles(keepSlug) {
   }
 }
 
+// 第一次打开或稿件被清空时用：建一篇空稿并打开，界面才有可操作的对象
+async function createFirstArticle() {
+  try {
+    const r = await api('/articles', { method: 'POST', body: { title: '第一篇' } });
+    await loadArticles(true);
+    await openArticle(r.slug);
+    toast('已建好第一篇，从左侧调样式开始');
+  } catch (e) {
+    toast('创建第一篇失败：' + e.message, true);
+  }
+}
+
 async function openArticle(slug) {
   S.slug = slug;
   $('#articleSel').value = slug;
@@ -413,11 +434,12 @@ function renderTplGrid() {
   $$('#tplGrid .tpl').forEach((el) => {
     el.onclick = async () => {
       try {
+        if (!S.slug) return toast('先打开一篇文章，再套用模板', true);
         const p = await api('/presets/' + encodeURIComponent(el.dataset.name));
         // 封面图（自定义 / AI 背景）属于这一篇文章，换模板不该把它冲掉
         const keep = {
-          custom: S.config.cover?.custom_image || '',
-          bg: S.config.cover?.bg_image || '',
+          custom: S.config?.cover?.custom_image || '',
+          bg: S.config?.cover?.bg_image || '',
         };
         S.config = p.config;
         S.config.cover.custom_image = keep.custom;
@@ -1263,6 +1285,7 @@ function switchCvTab(tab) {
 }
 
 function setCover(kind, name) {
+  if (!S.config) return;
   S.config.cover.custom_image = kind === 'custom' ? `images/${name}` : '';
   S.config.cover.bg_image = kind === 'ai' ? `images/${name}` : '';
   applyCoverChange();
@@ -1312,7 +1335,7 @@ async function genCover() {
     const r = await api('/gen/image', { method: 'POST', body: {
       slug: S.slug, kind: 'cover-bg', size: '1536x1024',
       prompt: `${prompt}。风格：${CV_STYLES[$('#cvStyle').value]}。横向构图，主体在画面右侧，左侧留白。无文字无水印。` } });
-    const old = S.config.cover.bg_image;
+    const old = S.config?.cover?.bg_image || '';
     imgVer = Date.now();
     setCover('ai', r.name);
     if (baseName(old) !== r.name) await deleteIfUnused(baseName(old));
@@ -1336,7 +1359,7 @@ async function loadCoverLibrary() {
       box.innerHTML = '<p class="empty">图库是空的。切到「上传封面图」传一张，或用「按标题生成」。</p>';
       return;
     }
-    const cur = baseName(S.config.cover.custom_image);
+    const cur = baseName(S.config?.cover?.custom_image || '');
     box.innerHTML = items.map((it) => `
       <div class="img-item${it.name === cur ? ' sel' : ''}" data-name="${esc(it.name)}">
         <img src="${imgVerUrl(it.url)}" alt="" loading="lazy">
@@ -1634,6 +1657,9 @@ async function boot() {
   }
 
   await loadArticles();
+  // 第一次打开（或稿件被清空）时没有任何文章，界面会停在左栏空白、预览空白的状态，
+  // 但按钮照样能点，点模板就会因为 S.config 为 null 而报错。直接建一篇，消除这个状态。
+  if (!S.articles.length) await createFirstArticle();
 
   $('#articleSel').onchange = (e) => {
     if (S.dirty || S.textDirty) {
